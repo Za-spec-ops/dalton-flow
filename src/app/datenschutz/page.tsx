@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { Check, Clock, EyeOff, Smartphone, Server, X } from "lucide-react";
 import { PublicShell } from "@/components/site-chrome";
 import { Notice, PageTitle } from "@/components/ui";
+import { LocalPrivacy } from "@/components/local/local-privacy";
+import { LOCAL_MODE } from "@/lib/mode";
 
 export const metadata: Metadata = { title: "Datenschutz – verständlich erklärt" };
 
@@ -31,6 +33,12 @@ const NEVER = [
 ];
 
 export default function DatenschutzSchueler() {
+  if (LOCAL_MODE)
+    return (
+      <PublicShell>
+        <LocalPrivacy />
+      </PublicShell>
+    );
   return (
     <PublicShell>
       <PageTitle

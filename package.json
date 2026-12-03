@@ -12,7 +12,10 @@
     "test:e2e": "playwright test --trace off",
     "teacher:create": "node --experimental-strip-types --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/create-teacher.ts",
     "demo:seed": "node --experimental-strip-types --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/seed-demo.ts",
-    "data:reset": "node --experimental-strip-types --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/reset-data.ts"
+    "data:reset": "node --experimental-strip-types --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/reset-data.ts",
+    "build:pages": "node scripts/build-pages.mjs",
+    "preview:pages": "node scripts/serve-pages.mjs",
+    "test:pages": "playwright test --config playwright.pages.config.ts --trace off"
   },
   "engines": {
     "node": ">=22.6"

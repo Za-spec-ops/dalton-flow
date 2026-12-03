@@ -3,6 +3,7 @@ import Link from "next/link";
 import { PublicShell } from "@/components/site-chrome";
 import { PageTitle } from "@/components/ui";
 import { SEGMENTS } from "@/lib/compass";
+import { LOCAL_MODE } from "@/lib/mode";
 
 export const metadata: Metadata = { title: "Über DALTON FLOW" };
 
@@ -38,11 +39,17 @@ export default function Info() {
         <section>
           <h2 className="text-xl font-bold text-navy">So läuft eine Daltonstunde mit der App</h2>
           <ol className="mt-2 list-decimal space-y-1.5 pl-5">
-            <li>Scanne den QR-Code im Raum und gib den Code ein, den deine Lehrkraft zeigt.</li>
-            <li>Du bekommst einen zufälligen Codenamen. Einen Namen oder ein Passwort brauchst du nicht.</li>
+            {LOCAL_MODE ? (
+              <li>Öffne die App und tippe auf „Daltonstunde starten“. Einen Namen oder ein Passwort brauchst du nicht.</li>
+            ) : (
+              <>
+                <li>Scanne den QR-Code im Raum und gib den Code ein, den deine Lehrkraft zeigt.</li>
+                <li>Du bekommst einen zufälligen Codenamen. Einen Namen oder ein Passwort brauchst du nicht.</li>
+              </>
+            )}
             <li>Wähle, wie viel Unterstützung du dir heute wünschst: angeleitet, unterstützt oder selbstständig.</li>
             <li>Formuliere dein Ziel, plane deine Schritte und arbeite.</li>
-            <li>Wenn du feststeckst: Nutze die Hilfe-Seite – oder hol dir mit einem Klick Unterstützung.</li>
+            <li>{LOCAL_MODE ? "Wenn du feststeckst: Nutze die Hilfe-Seite und melde dich per Handzeichen." : "Wenn du feststeckst: Nutze die Hilfe-Seite – oder hol dir mit einem Klick Unterstützung."}</li>
             <li>In den letzten 10 Minuten schaust du zurück: Was nimmst du mit?</li>
           </ol>
         </section>

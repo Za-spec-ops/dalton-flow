@@ -174,3 +174,27 @@ Die folgenden Punkte sind **Hinweise für die Prüfung**, keine rechtliche Bewer
 - [ ] Reverse-Proxy-Logs (IP-Adressen) deaktivieren oder auf wenige Tage begrenzen; TLS-Konfiguration prüfen.
 - [ ] Nutzung privater Smartphones (BYOD) mit der Schulordnung abstimmen.
 - [ ] Optional: externer Sicherheitstest vor dem produktiven Einsatz.
+
+---
+
+## Statische Version (GitHub Pages)
+
+Die statische Version (`npm run build:pages`, Abschnitt 5.0 im README) hat **kein Backend**. Unterschiede zur Serverversion:
+
+| Aspekt | Statische Version |
+|---|---|
+| Verarbeitung der Eingaben | ausschließlich im Browser des Geräts (`localStorage`); keine Übermittlung an Lehrkraft, Schule, Server oder Dritte – automatisiert geprüft (`tests/e2e-pages`: keine POST-Anfragen, keine fremden Hosts) |
+| Gespeicherte Schlüssel | `df.lesson` (Stunde: Startzeit, Länge, Ziel, Schritte, Wenn-dann-Pläne, Reflexionsstatus), `df.draft.*` (Entwürfe, max. 3 h), `df.vorsatz` (nur auf ausdrücklichen Wunsch, max. 14 Tage), `df.clock` (nur Stundenuhr der Lehrkraft: Startzeit und Länge) |
+| Löschung | automatisch 10 Minuten nach Stundenende (beim nächsten Öffnen bzw. alle 15 s während die App offen ist), sofort mit „Stunde beenden“ |
+| Codename, Beitrittscode, Cookies | entfallen |
+| Hilfe | keine Anfrage; Hinweis, sich per Handzeichen zu melden |
+| Hosting | GitHub Pages (GitHub Inc., USA). Beim Abruf der Seite verarbeitet GitHub technisch bedingt Verbindungsdaten (u. a. IP-Adresse, Zeitpunkt, User-Agent) in eigener Verantwortung/Protokollierung. Eingaben in der App sind davon nicht betroffen. |
+| Sicherheitsheader | GitHub Pages erlaubt keine eigenen HTTP-Header (keine CSP per Header). Da die Seite keine Daten sendet und keine Fremdinhalte lädt, ist das Risiko gering. |
+
+**Verbleibende Risiken der statischen Version**
+
+1. Auf **geteilten Geräten** kann die nächste Person die Eingaben sehen, solange die Stunde noch nicht abgelaufen ist → am Ende „Stunde beenden“ tippen (steht in der App und auf der Datenschutzseite).
+2. **Drittlandbezug beim Hosting**: Für den Abruf der Seite werden Verbindungsdaten an GitHub (USA) übertragen. Ob das für den Einsatz mit Schüler:innen zulässig ist, muss die Schule prüfen. Alternative: `dist-pages/` auf einem Webspace der Schule oder eines Anbieters in der EU ablegen (`PAGES_BASE_PATH` passend setzen).
+3. Wer die Seite über ein öffentliches Repository veröffentlicht, macht den **Quellcode** öffentlich (er enthält keine Zugangsdaten oder personenbezogenen Daten).
+
+Eine rechtliche Freigabe ist damit **nicht** erteilt; die Prüfpunkte aus Abschnitt 9 gelten sinngemäß.

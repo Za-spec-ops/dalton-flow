@@ -5,6 +5,7 @@ import { CompassDial } from "@/components/compass/compass-dial";
 import { SegmentIcon } from "@/components/compass/icons";
 import { LinkButton } from "@/components/ui";
 import { SEGMENTS } from "@/lib/compass";
+import { LOCAL_MODE } from "@/lib/mode";
 
 export default function Home() {
   return (
@@ -21,9 +22,9 @@ export default function Home() {
             dein Lernen zu steuern und daraus zu lernen – Schritt für Schritt selbstständiger.
           </p>
           <div className="mt-7 flex flex-wrap gap-3">
-            <LinkButton href="/beitreten" size="lg">
+            <LinkButton href={LOCAL_MODE ? "/lernen" : "/beitreten"} size="lg">
               <QrCode className="h-5 w-5" aria-hidden="true" />
-              Zur Daltonstunde
+              {LOCAL_MODE ? "Daltonstunde starten" : "Zur Daltonstunde"}
             </LinkButton>
             <LinkButton href="/strategien" size="lg" variant="secondary">
               <BookOpen className="h-5 w-5" aria-hidden="true" />
@@ -32,7 +33,7 @@ export default function Home() {
           </div>
           <p className="mt-4 flex items-center gap-2 text-sm text-muted">
             <ShieldCheck className="h-4 w-4 text-planen" aria-hidden="true" />
-            Ohne Konto, ohne Namen. <Link href="/datenschutz" className="font-semibold text-navy underline underline-offset-2">Wie wir deine Daten schützen</Link>
+            {LOCAL_MODE ? "Ohne Konto, ohne Namen – alles bleibt auf deinem Gerät." : "Ohne Konto, ohne Namen."} <Link href="/datenschutz" className="font-semibold text-navy underline underline-offset-2">Wie wir deine Daten schützen</Link>
           </p>
         </div>
         <div className="mx-auto w-full max-w-[440px]">
@@ -62,9 +63,13 @@ export default function Home() {
 
       <section className="mt-16 grid gap-4 md:grid-cols-3">
         {[
-          { href: "/beitreten", icon: QrCode, title: "Schüler:innen", text: "QR-Code im Raum scannen, Code von der Tafel eingeben – los geht’s. Kein Konto nötig." },
+          LOCAL_MODE
+            ? { href: "/lernen", icon: QrCode, title: "Schüler:innen", text: "Stunde starten und mit dem Kompass arbeiten. Kein Konto, keine Übermittlung – Hilfe holst du dir per Handzeichen." }
+            : { href: "/beitreten", icon: QrCode, title: "Schüler:innen", text: "QR-Code im Raum scannen, Code von der Tafel eingeben – los geht’s. Kein Konto nötig." },
           { href: "/training", icon: Dumbbell, title: "Training", text: "Kurze Übungen: Ziele konkretisieren, Aufgaben zerlegen, Wenn-dann-Pläne bauen." },
-          { href: "/lehrkraft/login", icon: GraduationCap, title: "Lehrkräfte", text: "Räume verwalten, Daltonstunden starten und gezielt unterstützen." },
+          LOCAL_MODE
+            ? { href: "/stundenuhr", icon: GraduationCap, title: "Lehrkräfte", text: "Stundenuhr für den Beamer: zeigt der Klasse die aktuelle Kompass-Phase und die verbleibende Zeit." }
+            : { href: "/lehrkraft/login", icon: GraduationCap, title: "Lehrkräfte", text: "Räume verwalten, Daltonstunden starten und gezielt unterstützen." },
         ].map((c) => (
           <Link key={c.href} href={c.href} className="group rounded-2xl border border-navy-100 bg-white p-6 shadow-soft transition hover:border-navy-200">
             <c.icon className="h-7 w-7 text-navy" aria-hidden="true" />

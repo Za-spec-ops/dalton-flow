@@ -1,4 +1,5 @@
 "use client";
+import { LOCAL_MODE } from "@/lib/mode";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { Download, Heart, Lock, Save } from "lucide-react";
@@ -226,7 +227,9 @@ function ReflexionInner() {
 
         <p className="flex items-start gap-2 text-sm text-muted">
           <Lock className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-          Deine Antworten auf die Fragen 2–6 bleiben auf deinem Gerät. Deine Lehrkraft erfährt nur, dass du fertig bist, ob du dein Ziel erreicht hast (nur als Klassenübersicht) und ob du Unterstützung wünschst.
+          {LOCAL_MODE
+            ? "Alle Antworten bleiben auf deinem Gerät und werden mit dem Stundenende gelöscht – außer deinem Vorsatz, wenn du ihn ausdrücklich merkst."
+            : "Deine Antworten auf die Fragen 2–6 bleiben auf deinem Gerät. Deine Lehrkraft erfährt nur, dass du fertig bist, ob du dein Ziel erreicht hast (nur als Klassenübersicht) und ob du Unterstützung wünschst."}
         </p>
         {error && <Notice tone="error">{error}</Notice>}
         <Button size="lg" onClick={submit} loading={busy} style={{ background: "var(--color-reflexion)" }}>

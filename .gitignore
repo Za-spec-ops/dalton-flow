@@ -11,3 +11,5 @@ next-env.d.ts
 .env.local
 .e2e-data
 .next-e2e
+.pages-build
+dist-pages

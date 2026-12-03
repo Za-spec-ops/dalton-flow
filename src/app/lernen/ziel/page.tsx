@@ -1,4 +1,5 @@
 "use client";
+import { LOCAL_MODE } from "@/lib/mode";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { ArrowRight, Check, CircleDashed, Eye, EyeOff, HelpCircle } from "lucide-react";
@@ -190,12 +191,14 @@ export default function ZielPage() {
 
           <div className="mt-5">
             <Scale name="conc" legend="Wie gut kannst du heute konzentriert arbeiten?" low="schwer" high="sehr gut" value={d.concentration} onChange={(v) => set({ concentration: v })} color="var(--color-ziel)" />
-            <label className="mt-3 flex cursor-pointer items-start gap-2 text-sm text-navy">
-              <input type="checkbox" className="mt-0.5 h-4.5 w-4.5 accent-[#1D5FD1]" checked={d.shareConcentration} onChange={(e) => set({ shareConcentration: e.target.checked })} />
-              <span>
-                Meine Lehrkraft darf diese Einschätzung sehen <span className="text-muted">(freiwillig, standardmäßig aus)</span>
-              </span>
-            </label>
+            {!LOCAL_MODE && (
+              <label className="mt-3 flex cursor-pointer items-start gap-2 text-sm text-navy">
+                <input type="checkbox" className="mt-0.5 h-4.5 w-4.5 accent-[#1D5FD1]" checked={d.shareConcentration} onChange={(e) => set({ shareConcentration: e.target.checked })} />
+                <span>
+                  Meine Lehrkraft darf diese Einschätzung sehen <span className="text-muted">(freiwillig, standardmäßig aus)</span>
+                </span>
+              </label>
+            )}
           </div>
         </Card>
 
@@ -204,7 +207,7 @@ export default function ZielPage() {
           <Button size="lg" onClick={save} loading={saving} style={{ background: "var(--color-ziel)" }}>
             {snap?.me.goal ? "Ziel aktualisieren" : "Ziel festlegen"} <ArrowRight className="h-5 w-5" aria-hidden="true" />
           </Button>
-          <p className="text-sm text-muted">Erst beim Festlegen wird dein Ziel für deine Lehrkraft sichtbar.</p>
+          <p className="text-sm text-muted">{LOCAL_MODE ? "Dein Ziel bleibt nur auf diesem Gerät." : "Erst beim Festlegen wird dein Ziel für deine Lehrkraft sichtbar."}</p>
         </div>
       </div>
     </div>

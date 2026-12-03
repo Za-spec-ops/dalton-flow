@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Search } from "lucide-react";
 import { SEGMENTS, SEGMENT_BY_ID, isSegmentId, type SegmentId } from "@/lib/compass";
 import { SITUATIONS } from "@/lib/recommend";
@@ -13,6 +13,12 @@ export function StrategyLibrary({ base, initialSegment }: { base: string; initia
   const [category, setCategory] = useState<StrategyCategory | null>(null);
   const [q, setQ] = useState("");
   const [situation, setSituation] = useState<string>("");
+  // ?segment=… clientseitig lesen (funktioniert auch in der statischen Version)
+  useEffect(() => {
+    if (initialSegment) return;
+    const s = new URLSearchParams(window.location.search).get("segment");
+    if (isSegmentId(s)) setSegment(s);
+  }, [initialSegment]);
 
   const list = useMemo(() => {
     const term = q.trim().toLowerCase();

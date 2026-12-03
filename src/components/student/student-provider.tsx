@@ -6,50 +6,15 @@
  * - Verbindungsabbruch: Aktionen werden in einer Warteschlange gehalten und automatisch erneut gesendet.
  * - Stundenende: lokale Entwürfe werden gelöscht.
  */
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { getStage, type StageInfo } from "@/lib/phases";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { LOCAL_MODE } from "@/lib/mode";
 import type { StudentSnapshot } from "@/lib/types";
 import type { StudentAction } from "@/server/lessons";
 import { clearAllDrafts, sweepExpiredLocalData } from "@/lib/local";
+import { Ctx, type EndReason, type Status, type StudentCtx } from "./student-context";
+import { LocalStudentProvider } from "./local-provider";
 
-type Status = "loading" | "ready" | "no-session" | "ended";
-export type EndReason = "ended" | "reset" | "removed" | "left";
-
-interface StudentCtx {
-  status: Status;
-  snap: StudentSnapshot | null;
-  endReason: EndReason | null;
-  online: boolean;
-  pending: number;
-  serverNow: () => number;
-  act: (a: StudentAction) => Promise<string | null>;
-  leave: () => Promise<void>;
-  refresh: () => Promise<void>;
-}
-
-const Ctx = createContext<StudentCtx | null>(null);
-
-export function useStudent(): StudentCtx {
-  const c = useContext(Ctx);
-  if (!c) throw new Error("useStudent außerhalb des StudentProvider");
-  return c;
-}
-
-/** Sekundengenauer Takt (nur für Anzeigen). */
-export function useTick(ms = 1000) {
-  const [, setT] = useState(0);
-  useEffect(() => {
-    const id = setInterval(() => setT((t) => t + 1), ms);
-    return () => clearInterval(id);
-  }, [ms]);
-}
-
-export function useLessonStage(): StageInfo | null {
-  const { snap, serverNow } = useStudent();
-  useTick(1000);
-  if (!snap) return null;
-  return getStage(serverNow() - snap.lesson.startedAt, snap.lesson.durationMs, snap.lesson.reflectionForcedAtMs);
-}
+export { useStudent, useTick, useLessonStage, type EndReason } from "./student-context";
 
 function applyOptimistic(snap: StudentSnapshot, a: StudentAction): StudentSnapshot {
   if (a.type === "toggleStep") {
@@ -58,7 +23,12 @@ function applyOptimistic(snap: StudentSnapshot, a: StudentAction): StudentSnapsh
   return snap;
 }
 
+/** Wählt zur Build-Zeit: lokale Stunde (statische Version) oder Server-Synchronisation. */
 export function StudentProvider({ children }: { children: ReactNode }) {
+  return LOCAL_MODE ? <LocalStudentProvider>{children}</LocalStudentProvider> : <ServerStudentProvider>{children}</ServerStudentProvider>;
+}
+
+function ServerStudentProvider({ children }: { children: ReactNode }) {
   const [status, setStatus] = useState<Status>("loading");
   const [snap, setSnap] = useState<StudentSnapshot | null>(null);
   const [endReason, setEndReason] = useState<EndReason | null>(null);

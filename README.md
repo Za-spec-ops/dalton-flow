@@ -13,6 +13,19 @@ Dalton-Gymnasiums Alsdorf. Herzstück ist der **Dalton-Kompass** mit vier Fragen
 Schüler:innen nutzen die App **ohne Konto und ohne Namen** (QR-Code im Raum + Stundencode → zufälliger Codename).
 Lehrkräfte sehen in Echtzeit, wer Unterstützung braucht. Alle Schülerdaten werden mit dem Ende der Stunde gelöscht.
 
+**Zwei Varianten aus demselben Code:**
+
+| | Serverversion (`npm run build`) | Statische Version (`npm run build:pages`) |
+|---|---|---|
+| Hosting | Node-Server (Schulserver, Render …) | GitHub Pages oder jeder Webspace |
+| Lehrkraft-Dashboard, Räume, QR-Beitritt | ✔ | – |
+| Hilfe anfragen | per Klick, Lehrkraft sieht es live | Hinweis „Melde dich per Handzeichen“ |
+| Kompass, Phasen-Timer, Ziel, Plan, Reflexion, Strategien, Trainings | ✔ | ✔ |
+| Stundenuhr für den Beamer | Beamer-Ansicht im Raum | `/stundenuhr` |
+| Wo liegen die Eingaben? | Server-RAM (bis Stundenende) + Gerät | **nur auf dem Gerät** (bis Stundenende + 10 min) |
+
+Für den Einsatz im eigenen Unterricht ohne Dashboard reicht die statische Version – siehe [5.0](#50-ohne-server-statische-version-über-github-pages).
+
 | Dokument | Inhalt |
 |---|---|
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Konzept, Nutzerreisen, Architektur und Entscheidungen, Designkonzept, Spannungsfelder |
@@ -32,7 +45,7 @@ Lehrkräfte sehen in Echtzeit, wer Unterstützung braucht. Alle Schülerdaten we
 2. [Schnellstart (Ausprobieren in 3 Minuten)](#2-schnellstart-ausprobieren-in-3-minuten)
 3. [Anleitungen für die Übergabe](#3-anleitungen-für-die-übergabe)
 4. [Konfiguration](#4-konfiguration)
-5. [Betrieb an der Schule (Produktion)](#5-betrieb-an-der-schule-produktion)
+5. [Betrieb an der Schule (Produktion)](#5-betrieb-an-der-schule-produktion) – inkl. [GitHub Pages](#50-ohne-server-statische-version-über-github-pages)
 6. [Tests](#6-tests)
 7. [Was ist umgesetzt – und was nicht](#7-was-ist-umgesetzt--und-was-nicht)
 8. [Projektstruktur](#8-projektstruktur)
@@ -188,6 +201,45 @@ Datei `.env.local` im Projektordner (Vorlage `.env.example`). Keine Secrets im Q
 
 ## 5. Betrieb an der Schule (Produktion)
 
+### 5.0 Ohne Server: statische Version über GitHub Pages
+
+Die statische Version läuft komplett im Browser. Es gibt keinen Server, kein Dashboard und keine Übermittlung von
+Eingaben – Schüler:innen melden sich bei Fragen per Handzeichen. Ideal für den eigenen Unterricht.
+
+**Bauen und lokal ansehen**
+
+```bash
+npm run build:pages
+```
+
+```bash
+npm run preview:pages
+```
+
+Die Vorschau läuft unter http://localhost:4173/dalton-flow/. Das Ergebnis liegt in `dist-pages/`. Für eine eigene Domain
+ohne Unterpfad: `PAGES_BASE_PATH="" npm run build:pages`.
+
+**Veröffentlichen (Branch `gh-pages`)**
+
+```bash
+npm run build:pages && npx --yes gh-pages@6.3.0 -d dist-pages --dotfiles
+```
+
+Einmalig auf GitHub: *Settings → Pages → Build and deployment → Source: „Deploy from a branch“*, Branch `gh-pages`,
+Ordner `/ (root)`. Die App ist dann unter `https://<nutzername>.github.io/dalton-flow/` erreichbar.
+GitHub Pages ist für **private** Repositories nur mit einem kostenpflichtigen GitHub-Plan verfügbar; sonst muss das
+Repository öffentlich sein (es enthält keine Zugangsdaten).
+
+**Im Unterricht**
+
+- Schüler:innen öffnen `…/dalton-flow/lernen/` (QR-Code auf der Stundenuhr) und tippen auf „Jetzt starten“ oder
+  geben die Startzeit der Stunde ein – dann stimmen die Kompass-Phasen mit der echten Stunde überein.
+- Die Lehrkraft öffnet `…/dalton-flow/stundenuhr/` am Beamer: aktuelle Phase, Leitfrage, Restzeit und QR-Code.
+- Alle Eingaben liegen im `localStorage` des Geräts und werden 10 Minuten nach Stundenende oder mit „Stunde beenden“
+  gelöscht. Auf geteilten Geräten am Ende der Stunde „Stunde beenden“ tippen.
+- Datenschutz: GitHub (USA) erhält beim Laden der Seite technisch bedingt Verbindungsdaten (z. B. IP-Adresse). Das vor
+  dem Einsatz mit der bzw. dem schulischen Datenschutzbeauftragten abstimmen – siehe [PRIVACY_AND_SECURITY.md](PRIVACY_AND_SECURITY.md#statische-version-github-pages).
+
 ### 5.1 Schnell selbst veröffentlichen zum Testen (Render, Server in Frankfurt)
 
 Das Projekt enthält eine fertige Vorlage (`render.yaml`) für den Hoster [Render](https://render.com). Sie brauchen nur einen
@@ -290,6 +342,10 @@ npm run test:e2e
 - `npm test` – 61 Unit-/Integrationstests (Vitest)
 - `npm run test:e2e` – 17 Browser-Tests (Playwright) mit eigenem Server auf Port 3200 und eigenem Datenordner,
   inkl. fünf Bildschirmgrößen von 320 px bis 1920 px. Gegen den Produktions-Build: `npm run build` und dann `E2E_PROD=1 npm run test:e2e`.
+
+Statische Version: `npm run build:pages` und dann `npm run test:pages` – 5 Browser-Tests auf Desktop und Smartphone
+(10 Läufe), u. a. vollständiger Durchlauf ohne eine einzige Datenübermittlung, Löschen beim Beenden, Startzeit-Eingabe,
+Stundenuhr und Links unter dem Unterpfad `/dalton-flow/`.
 
 Alle 20 geforderten Testfälle sind abgedeckt; die Zuordnung steht in [docs/TESTKONZEPT.md](docs/TESTKONZEPT.md).
 

@@ -39,6 +39,8 @@
     ".next-e2e/dev/types/**/*.ts"
   ],
   "exclude": [
+    ".pages-build",
+    "dist-pages",
     ".next-e2e",
     ".e2e-data",
     "node_modules",

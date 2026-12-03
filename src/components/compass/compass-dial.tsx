@@ -9,6 +9,7 @@
 import { useRouter } from "next/navigation";
 import { SEGMENTS, type SegmentId } from "@/lib/compass";
 import { SegmentIcon } from "./icons";
+import { withBase } from "@/lib/base-path";
 
 const GAP = 5; // Grad
 const R_IN = 94;
@@ -136,7 +137,7 @@ export function CompassDial({
         return (
           <a
             key={s.id}
-            href={href ?? "#"}
+            href={href ? withBase(href) : "#"}
             className="compass-seg"
             aria-label={aria}
             aria-current={isActive ? "step" : undefined}

@@ -4,6 +4,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Eye, LifeBuoy, LogOut, Megaphone, MessageCircle, WifiOff, X } from "lucide-react";
 import { SEGMENT_BY_ID } from "@/lib/compass";
+import { LOCAL_MODE } from "@/lib/mode";
 import { formatMinutes } from "@/lib/phases";
 import { SUPPORT_TYPE_LABEL } from "@/lib/types";
 import { localGet, localSet } from "@/lib/local";
@@ -13,6 +14,7 @@ import { ConfirmDialog, Dialog } from "@/components/ui/dialog";
 import { useLessonStage, useStudent } from "./student-provider";
 import { doneMap } from "./helpers";
 import { EndedScreen } from "./ended-screen";
+import { LocalStart } from "./local-start";
 
 export function StudentShell({ children }: { children: ReactNode }) {
   const { status } = useStudent();
@@ -23,7 +25,7 @@ export function StudentShell({ children }: { children: ReactNode }) {
         <span className="sr-only">Wird geladen …</span>
       </div>
     );
-  if (status === "no-session") return <NoSession />;
+  if (status === "no-session") return LOCAL_MODE ? <LocalStart /> : <NoSession />;
   if (status === "ended") return <EndedScreen />;
   return <ActiveShell>{children}</ActiveShell>;
 }
@@ -146,7 +148,7 @@ function ActiveShell({ children }: { children: ReactNode }) {
           <Link href="/lernen/hilfe" className="flex items-center gap-3 rounded-xl border border-danger/30 bg-danger-tint px-4 py-2.5 text-sm text-navy">
             <LifeBuoy className="h-5 w-5 shrink-0 text-danger" aria-hidden="true" />
             <span className="flex-1">
-              <strong>{me.support.status === "acknowledged" ? "Deine Lehrkraft hat deine Anfrage gesehen und kommt zu dir." : "Unterstützung angefragt."}</strong>{" "}
+              <strong>{LOCAL_MODE ? "Melde dich per Handzeichen." : me.support.status === "acknowledged" ? "Deine Lehrkraft hat deine Anfrage gesehen und kommt zu dir." : "Unterstützung angefragt."}</strong>{" "}
               {me.support.type && <span className="text-muted">{SUPPORT_TYPE_LABEL[me.support.type]}</span>}
             </span>
           </Link>
@@ -159,14 +161,14 @@ function ActiveShell({ children }: { children: ReactNode }) {
 
       <footer className="mx-auto mt-10 flex max-w-3xl flex-wrap items-center justify-center gap-2 px-3 text-sm">
         <button onClick={() => setShowTransparency(true)} className="inline-flex min-h-11 items-center gap-2 rounded-xl px-3 font-semibold text-navy hover:bg-navy-50">
-          <Eye className="h-4 w-4" aria-hidden="true" /> Was sieht meine Lehrkraft?
+          <Eye className="h-4 w-4" aria-hidden="true" /> {LOCAL_MODE ? "Wo sind meine Daten?" : "Was sieht meine Lehrkraft?"}
         </button>
         <button onClick={() => setConfirmLeave(true)} className="inline-flex min-h-11 items-center gap-2 rounded-xl px-3 font-semibold text-muted hover:bg-navy-50">
-          <LogOut className="h-4 w-4" aria-hidden="true" /> Stunde verlassen
+          <LogOut className="h-4 w-4" aria-hidden="true" /> {LOCAL_MODE ? "Stunde beenden" : "Stunde verlassen"}
         </button>
       </footer>
 
-      <Dialog open={showTransparency} onClose={() => setShowTransparency(false)} title="Was sieht meine Lehrkraft?">
+      <Dialog open={showTransparency} onClose={() => setShowTransparency(false)} title={LOCAL_MODE ? "Wo sind meine Daten?" : "Was sieht meine Lehrkraft?"}>
         <TransparencyInfo />
       </Dialog>
       <ConfirmDialog
@@ -176,17 +178,20 @@ function ActiveShell({ children }: { children: ReactNode }) {
           setConfirmLeave(false);
           await leave();
         }}
-        title="Stunde verlassen?"
-        confirmLabel="Verlassen und Daten löschen"
+        title={LOCAL_MODE ? "Stunde beenden?" : "Stunde verlassen?"}
+        confirmLabel={LOCAL_MODE ? "Beenden und Daten löschen" : "Verlassen und Daten löschen"}
         danger
       >
-        Dein Ziel, deine Schritte und Anfragen werden sofort gelöscht. Wenn du wieder beitrittst, bekommst du einen neuen Codenamen.
+        {LOCAL_MODE
+          ? "Dein Ziel, deine Schritte und deine Reflexion werden sofort von diesem Gerät gelöscht."
+          : "Dein Ziel, deine Schritte und Anfragen werden sofort gelöscht. Wenn du wieder beitrittst, bekommst du einen neuen Codenamen."}
       </ConfirmDialog>
     </div>
   );
 }
 
 export function TransparencyInfo() {
+  if (LOCAL_MODE) return <LocalTransparencyInfo />;
   return (
     <div className="space-y-4 text-[15px]">
       <div>
@@ -211,6 +216,24 @@ export function TransparencyInfo() {
       </div>
       <p className="rounded-xl bg-navy-50 px-4 py-3 text-sm text-navy">
         Am Ende der Stunde werden alle deine Daten auf dem Server automatisch gelöscht. Es gibt kein Profil und keine Noten.{" "}
+        <Link href="/datenschutz" className="font-semibold underline">Mehr zum Datenschutz</Link>
+      </p>
+    </div>
+  );
+}
+
+function LocalTransparencyInfo() {
+  return (
+    <div className="space-y-4 text-[15px]">
+      <p className="font-semibold text-navy">Diese Version von DALTON FLOW sendet nichts – weder an deine Lehrkraft noch an einen Server.</p>
+      <ul className="list-disc space-y-1 pl-5 text-ink">
+        <li>Ziel, Schritte, Wenn-dann-Pläne und Reflexion liegen nur im Browser dieses Geräts.</li>
+        <li>Niemand sonst kann sie sehen – auch deine Lehrkraft nicht.</li>
+        <li>10 Minuten nach Stundenende wird alles automatisch gelöscht. Mit „Stunde beenden“ geht es sofort.</li>
+        <li>Nur wenn du es ausdrücklich willst, merkt sich das Gerät deinen Vorsatz für das nächste Mal (höchstens 14 Tage).</li>
+      </ul>
+      <p className="rounded-xl bg-navy-50 px-4 py-3 text-sm text-navy">
+        Auf geteilten Geräten (z. B. Schul-iPads): Beende die Stunde am Ende, dann ist alles gelöscht.{" "}
         <Link href="/datenschutz" className="font-semibold underline">Mehr zum Datenschutz</Link>
       </p>
     </div>

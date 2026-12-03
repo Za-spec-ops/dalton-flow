@@ -1,4 +1,5 @@
 "use client";
+import { LOCAL_MODE } from "@/lib/mode";
 import Link from "next/link";
 import { useState } from "react";
 import { ArrowRight, Lightbulb, Settings2 } from "lucide-react";
@@ -32,11 +33,19 @@ function Welcome({ onDone }: { onDone: () => void }) {
       <Card>
         <Eyebrow>Willkommen in deiner Daltonstunde!</Eyebrow>
         <h1 className="mt-1 text-2xl font-extrabold text-navy sm:text-3xl">Was möchtest du heute erreichen?</h1>
-        <div className="mt-4 rounded-xl bg-navy px-4 py-3 text-white">
-          <p className="text-xs font-semibold text-navy-200">Dein Codename für diese Stunde</p>
-          <p className="text-2xl font-extrabold tracking-wide text-gold">{snap.me.codename}</p>
-          <p className="mt-1 text-xs text-navy-200">Zufällig erzeugt. Wenn du Hilfe anfragst, ruft deine Lehrkraft diesen Namen auf oder du meldest dich.</p>
-        </div>
+        {LOCAL_MODE ? (
+          <div className="mt-4 rounded-xl bg-navy px-4 py-3 text-white">
+            <p className="text-xs font-semibold text-navy-200">Deine Daltonstunde auf diesem Gerät</p>
+            <p className="text-lg font-extrabold text-gold">Alles bleibt bei dir.</p>
+            <p className="mt-1 text-xs text-navy-200">Deine Eingaben werden nirgendwohin gesendet. Wenn du Hilfe brauchst, meldest du dich.</p>
+          </div>
+        ) : (
+          <div className="mt-4 rounded-xl bg-navy px-4 py-3 text-white">
+            <p className="text-xs font-semibold text-navy-200">Dein Codename für diese Stunde</p>
+            <p className="text-2xl font-extrabold tracking-wide text-gold">{snap.me.codename}</p>
+            <p className="mt-1 text-xs text-navy-200">Zufällig erzeugt. Wenn du Hilfe anfragst, ruft deine Lehrkraft diesen Namen auf oder du meldest dich.</p>
+          </div>
+        )}
       </Card>
 
       <Card>
@@ -88,7 +97,7 @@ function Welcome({ onDone }: { onDone: () => void }) {
       </Card>
 
       <details className="rounded-2xl border border-navy-100 bg-white p-5">
-        <summary className="cursor-pointer font-semibold text-navy">Was sieht meine Lehrkraft?</summary>
+        <summary className="cursor-pointer font-semibold text-navy">{LOCAL_MODE ? "Wo sind meine Daten?" : "Was sieht meine Lehrkraft?"}</summary>
         <div className="mt-3">
           <TransparencyInfo />
         </div>
