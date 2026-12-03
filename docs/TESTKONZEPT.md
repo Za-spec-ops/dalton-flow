@@ -59,7 +59,7 @@ Sicherheits-Header, Fading des Lerncoachs, Vollständigkeit der Trainings.
 | Prüfung | Ergebnis |
 |---|---|
 | `npm run lint` (TypeScript) | ohne Fehler |
-| `npm test` | 59 Tests bestanden |
+| `npm test` | 61 Tests bestanden |
 | `npm run test:e2e` (Entwicklungsserver) | 17 Tests bestanden |
 | `E2E_PROD=1 npm run test:e2e` (Produktions-Build) | 17 Tests bestanden |
 | `npm run build` | erfolgreich |

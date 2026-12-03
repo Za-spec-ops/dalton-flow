@@ -1,0 +1,31 @@
+# Render-Blueprint für DALTON FLOW (https://render.com/docs/blueprint-spec)
+# Server-Standort: Frankfurt (EU). Ein einzelner Dienst – nicht horizontal skalieren (Stunden liegen im Arbeitsspeicher).
+#
+# Kosten: Der Plan „starter“ ist kostenpflichtig, aber nötig für die dauerhafte Festplatte (Konten und Räume bleiben
+# bei Neustarts erhalten, das QR-Plakat bleibt gültig). Für einen kurzen Test geht auch „free“: dann die drei
+# disk-Zeilen und die DATA_DIR-Variable löschen. Achtung: Im Free-Plan schläft der Dienst nach 15 min ohne Zugriff ein,
+# beim Aufwachen gehen Räume verloren (das Admin-Konto wird aus ADMIN_USERNAME/ADMIN_PASSWORD neu angelegt).
+services:
+  - type: web
+    name: dalton-flow
+    runtime: node
+    region: frankfurt
+    plan: starter
+    numInstances: 1
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    healthCheckPath: /
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: DATA_DIR
+        value: /var/data
+      # Wird beim Anlegen abgefragt. Legt beim ersten Start das Administrationskonto an.
+      - key: ADMIN_USERNAME
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+    disk:
+      name: dalton-data
+      mountPath: /var/data
+      sizeGB: 1

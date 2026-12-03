@@ -14,7 +14,8 @@ export function config() {
     teacherAbsoluteHours: 12,
     cookieSecure: process.env.COOKIE_SECURE ? process.env.COOKIE_SECURE !== "false" : prod,
     trustProxy: process.env.TRUST_PROXY === "true",
-    publicBaseUrl: (process.env.PUBLIC_BASE_URL || "http://localhost:3000").replace(/\/+$/, ""),
+    // RENDER_EXTERNAL_URL wird von Render automatisch gesetzt (https://<dienst>.onrender.com)
+    publicBaseUrl: (process.env.PUBLIC_BASE_URL || process.env.RENDER_EXTERNAL_URL || "http://localhost:3000").replace(/\/+$/, ""),
     maxParticipants: 80,
   };
 }

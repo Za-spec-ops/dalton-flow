@@ -92,7 +92,7 @@ npm run build
 npm start
 ```
 
-Die App läuft dann auf Port 3000. Für den Schulbetrieb muss sie hinter einem HTTPS-Reverse-Proxy laufen
+Die App läuft dann auf Port 3000 (anderer Port über `PORT`). Für den Schulbetrieb muss sie hinter einem HTTPS-Reverse-Proxy laufen
 (→ [Abschnitt 5](#5-betrieb-an-der-schule-produktion)). Konfiguration über `.env.local` (Vorlage: `.env.example`).
 
 ### 3.2 Wie lege ich ein Lehrkraftkonto an?
@@ -183,8 +183,38 @@ Datei `.env.local` im Projektordner (Vorlage `.env.example`). Keine Secrets im Q
 | `JOIN_CODE_ROTATION_MINUTES` | `5` | Wechselintervall des Beitrittscodes |
 | `TEACHER_SESSION_IDLE_MINUTES` | `120` | Automatische Abmeldung bei Inaktivität (absolut max. 12 h) |
 | `SECURITY_LOG_RETENTION_DAYS` | `14` | Aufbewahrung des Sicherheitsprotokolls |
+| `ADMIN_USERNAME`, `ADMIN_PASSWORD` | – | Legen beim Start das erste Administrationskonto an, **nur** wenn noch kein Konto existiert (für Hosting ohne Kommandozeile) |
+| `PORT` | `3000` | Port von `npm start` (wird von Hostern meist automatisch gesetzt) |
 
 ## 5. Betrieb an der Schule (Produktion)
+
+### 5.1 Schnell selbst veröffentlichen zum Testen (Render, Server in Frankfurt)
+
+Das Projekt enthält eine fertige Vorlage (`render.yaml`) für den Hoster [Render](https://render.com). Sie brauchen nur einen
+Browser, keine Kommandozeile.
+
+1. Auf <https://render.com> ein Konto anlegen („Sign up with GitHub“) und Render Zugriff auf das Repository `dalton-flow` geben.
+2. Im Render-Dashboard **New → Blueprint** wählen, das Repository `dalton-flow` auswählen.
+3. Render fragt nach zwei Werten:
+   - `ADMIN_USERNAME` – z. B. `admin`
+   - `ADMIN_PASSWORD` – ein starkes Passwort (mind. 10 Zeichen)
+4. **Apply** / **Deploy** klicken. Der erste Build dauert einige Minuten.
+5. Render zeigt die Adresse an, z. B. `https://dalton-flow-xxxx.onrender.com`. Das ist Ihr Link zur App.
+6. Unter `…/lehrkraft/login` mit dem Admin-Konto anmelden → **Einstellungen**: eigenes Passwort ändern und ggf. ein
+   Lehrkraftkonto für sich anlegen → **Räume**: Raum anlegen → **QR-Plakat** drucken → Stunde starten.
+
+Hinweise:
+- Die QR-Codes verwenden automatisch die Render-Adresse. Bei eigener Domain `PUBLIC_BASE_URL` setzen.
+- Die Vorlage nutzt den Plan **Starter** mit 1 GB Festplatte (kostenpflichtig, wenige Euro im Monat). Dann bleiben
+  Konten und Räume bei Neustarts erhalten. Für einen ganz kurzen Test geht auch **Free**: in `render.yaml` `plan: free`
+  setzen und die `disk`-Zeilen sowie `DATA_DIR` löschen. Im Free-Plan schläft die App nach 15 Minuten ohne Zugriff ein
+  (erster Aufruf danach ~1 Minute), und angelegte Räume gehen dabei verloren.
+- Nach jedem Push auf `main` aktualisiert Render die App automatisch; laufende Stunden enden dabei.
+- **Datenschutz:** Render ist ein US-Anbieter mit Rechenzentrum in Frankfurt. Für einen Test mit echten Schüler:innen
+  vorher mit Schulleitung/Datenschutzbeauftragten klären (siehe PRIVACY_AND_SECURITY.md, Abschnitt 9). Ein erster Test
+  mit Kolleg:innen oder eigenen Geräten ist unkritisch.
+
+### 5.2 Dauerbetrieb auf einem Schulserver
 
 **Empfohlen:** ein Server oder eine VM beim Schulträger bzw. bei einem Anbieter mit Rechenzentrum in der EU
 (Auftragsverarbeitungsvertrag!), **ein** Node-Prozess hinter nginx mit TLS.
@@ -257,7 +287,7 @@ npm run test:e2e
 ```
 
 - `npm run lint` – TypeScript-Prüfung
-- `npm test` – 59 Unit-/Integrationstests (Vitest)
+- `npm test` – 61 Unit-/Integrationstests (Vitest)
 - `npm run test:e2e` – 17 Browser-Tests (Playwright) mit eigenem Server auf Port 3200 und eigenem Datenordner,
   inkl. fünf Bildschirmgrößen von 320 px bis 1920 px. Gegen den Produktions-Build: `npm run build` und dann `E2E_PROD=1 npm run test:e2e`.
 
