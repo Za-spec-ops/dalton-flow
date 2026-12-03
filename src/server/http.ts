@@ -33,7 +33,16 @@ export function handleError(e: unknown): NextResponse {
  */
 export function checkMutation(req: NextRequest): NextResponse | null {
   const origin = req.headers.get("origin");
-  const host = (config().trustProxy && req.headers.get("x-forwarded-host")) || req.headers.get("host");
+  const site = req.headers.get("sec-fetch-site");
+  // Hinter Hostern/Proxys (z. B. Render) kann der Host-Header intern abweichen. Erlaubt sind daher:
+  // Host, X-Forwarded-Host und der Host der konfigurierten öffentlichen Adresse.
+  const allowed = new Set<string>();
+  for (const h of [req.headers.get("host"), req.headers.get("x-forwarded-host")?.split(",")[0]?.trim()]) if (h) allowed.add(h);
+  try {
+    allowed.add(new URL(config().publicBaseUrl).host);
+  } catch {
+    /* ungültige Konfiguration ignorieren */
+  }
   if (origin) {
     let originHost: string | null = null;
     try {
@@ -41,9 +50,12 @@ export function checkMutation(req: NextRequest): NextResponse | null {
     } catch {
       originHost = null;
     }
-    if (!originHost || originHost !== host) return apiError(403, "Ungültige Herkunft der Anfrage.", "csrf");
+    // Sec-Fetch-Site setzt der Browser selbst; Skripte fremder Seiten können ihn nicht fälschen.
+    const sameOriginByBrowser = site === "same-origin";
+    if (!originHost || (!allowed.has(originHost) && !sameOriginByBrowser))
+      return apiError(403, "Ungültige Herkunft der Anfrage.", "csrf");
+    if (site && site !== "same-origin" && site !== "none") return apiError(403, "Ungültige Herkunft der Anfrage.", "csrf");
   } else {
-    const site = req.headers.get("sec-fetch-site");
     if (site && site !== "same-origin" && site !== "none") return apiError(403, "Ungültige Herkunft der Anfrage.", "csrf");
   }
   if (req.method !== "DELETE") {

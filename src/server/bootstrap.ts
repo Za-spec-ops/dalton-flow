@@ -11,7 +11,11 @@ import { createTeacher, listTeachers } from "./persistent-store";
 export async function ensureBootstrapAdmin(): Promise<void> {
   const username = process.env.ADMIN_USERNAME?.trim().toLowerCase();
   const password = process.env.ADMIN_PASSWORD;
-  if (!username || !password) return;
+  if (!username || !password) {
+    if (listTeachers().length === 0)
+      console.warn("[dalton-flow] Noch kein Lehrkraftkonto. ADMIN_USERNAME und ADMIN_PASSWORD setzen oder `npm run teacher:create` nutzen.");
+    return;
+  }
   if (listTeachers().length > 0) return;
   if (!/^[a-z0-9._-]{3,40}$/.test(username)) {
     console.error("[dalton-flow] ADMIN_USERNAME ungültig (3–40 Zeichen: a–z, 0–9, Punkt, Bindestrich, Unterstrich).");
