@@ -13,6 +13,7 @@ import {
   isExpired,
   loadLocalLesson,
   LocalLessonError,
+  rerollCodename,
   saveLocalLesson,
   toLocalSnapshot,
   type LocalLesson,
@@ -89,6 +90,19 @@ export function LocalStudentProvider({ children }: { children: ReactNode }) {
     [end],
   );
 
+  const newCodename = useCallback(() => {
+    const current = loadLocalLesson();
+    if (!current) return;
+    const next = rerollCodename(current);
+    saveLocalLesson(next);
+    setLesson(next);
+  }, []);
+
+  const restart = useCallback(() => {
+    setEndReason(null);
+    setStatus(loadLocalLesson() ? "ready" : "no-session");
+  }, []);
+
   const leave = useCallback(async () => end("left"), [end]);
   const refresh = useCallback(async () => {
     const l = loadLocalLesson();
@@ -98,8 +112,8 @@ export function LocalStudentProvider({ children }: { children: ReactNode }) {
   const snap = useMemo(() => (lesson ? toLocalSnapshot(lesson) : null), [lesson]);
 
   const value = useMemo<StudentCtx>(
-    () => ({ status, snap, endReason, online: true, pending: 0, serverNow: () => Date.now(), act, leave, refresh, start }),
-    [status, snap, endReason, act, leave, refresh, start],
+    () => ({ status, snap, endReason, online: true, pending: 0, serverNow: () => Date.now(), act, leave, refresh, start, newCodename, restart }),
+    [status, snap, endReason, act, leave, refresh, start, newCodename, restart],
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

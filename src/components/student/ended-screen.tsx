@@ -2,13 +2,15 @@
 import { LOCAL_MODE } from "@/lib/mode";
 import Link from "next/link";
 import { CheckCircle2 } from "lucide-react";
-import { Card, LinkButton, LogoMark } from "@/components/ui";
+import { Button, Card, LinkButton, LogoMark } from "@/components/ui";
 import { getResolution } from "@/lib/local";
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { useStudent } from "./student-provider";
 
 export function EndedScreen() {
-  const { endReason } = useStudent();
+  const { endReason, restart } = useStudent();
+  const router = useRouter();
   const [resolution, setResolution] = useState<string | null>(null);
   useEffect(() => setResolution(getResolution()), []);
 
@@ -37,7 +39,16 @@ export function EndedScreen() {
           </div>
         )}
         <div className="mt-6 flex flex-wrap gap-2">
-          {LOCAL_MODE ? <LinkButton href="/lernen">Neue Stunde starten</LinkButton> : endReason === "reset" ? <LinkButton href="/beitreten">Neu beitreten</LinkButton> : <LinkButton href="/kompass">Dalton-Kompass</LinkButton>}
+          {LOCAL_MODE ? (
+            <Button
+              onClick={() => {
+                restart?.();
+                router.push("/lernen");
+              }}
+            >
+              Neue Stunde starten
+            </Button>
+          ) : endReason === "reset" ? <LinkButton href="/beitreten">Neu beitreten</LinkButton> : <LinkButton href="/kompass">Dalton-Kompass</LinkButton>}
           <LinkButton href="/strategien" variant="secondary">
             Lernstrategien
           </LinkButton>

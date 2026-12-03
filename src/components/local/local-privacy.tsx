@@ -2,6 +2,7 @@ import { Check, Clock, Globe, Smartphone, X } from "lucide-react";
 import { Notice, PageTitle } from "@/components/ui";
 
 const DEVICE_DATA = [
+  "ein zufälliger Codename wie „Lernfuchs-27“ (wird für jede Stunde neu ausgelost; deine Lehrkraft kennt ihn nur, wenn du ihn ihr sagst)",
   "deine gewählte Unterstützungsstufe",
   "dein Lernziel, deine Arbeitsschritte und Wenn-dann-Pläne",
   "deine Reflexion",
@@ -32,7 +33,7 @@ export function LocalPrivacy() {
         {[
           { icon: Smartphone, title: "Nur auf deinem Gerät", text: "Ziel, Plan und Reflexion liegen im Speicher deines Browsers." },
           { icon: Clock, title: "Nur für eine Stunde", text: "10 Minuten nach Stundenende wird alles automatisch gelöscht." },
-          { icon: X, title: "Kein Konto, keine Cookies", text: "Du brauchst keinen Namen und kein Passwort." },
+          { icon: X, title: "Kein Konto, keine Cookies", text: "Statt deines Namens bekommst du einen zufälligen Codenamen." },
         ].map((c) => (
           <div key={c.title} className="rounded-2xl border border-navy-100 bg-white p-5 shadow-soft">
             <c.icon className="h-6 w-6 text-navy" aria-hidden="true" />
@@ -69,6 +70,17 @@ export function LocalPrivacy() {
                 <X className="mt-1 h-4 w-4 shrink-0 text-danger" aria-hidden="true" /> {d}
               </li>
             ))}
+          </ul>
+        </div>
+
+        <div>
+          <h2 className="text-xl font-bold text-navy">Gut zu wissen</h2>
+          <ul className="mt-3 list-disc space-y-2 pl-5">
+            <li>
+              Der Codename macht dich nicht völlig unsichtbar: Wer ihn hört oder neben dir sitzt, weiß, wer dahintersteckt. Das nennt man
+              „pseudonym“ – nicht „anonym“.
+            </li>
+            <li>Schreib in dein Lernziel keine Namen oder persönlichen Dinge.</li>
           </ul>
         </div>
 

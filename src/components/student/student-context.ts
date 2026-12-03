@@ -20,6 +20,10 @@ export interface StudentCtx {
   refresh: () => Promise<void>;
   /** Nur lokale Version: eigene Stunde auf diesem Gerät starten */
   start?: (startedAt: number, durationMin: number) => void;
+  /** Nur lokale Version: anderen Codenamen auslosen */
+  newCodename?: () => void;
+  /** Nur lokale Version: nach Stundenende zurück zum Startbildschirm */
+  restart?: () => void;
 }
 
 export const Ctx = createContext<StudentCtx | null>(null);

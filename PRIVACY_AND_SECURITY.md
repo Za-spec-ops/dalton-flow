@@ -184,9 +184,10 @@ Die statische Version (`npm run build:pages`, Abschnitt 5.0 im README) hat **kei
 | Aspekt | Statische Version |
 |---|---|
 | Verarbeitung der Eingaben | ausschließlich im Browser des Geräts (`localStorage`); keine Übermittlung an Lehrkraft, Schule, Server oder Dritte – automatisiert geprüft (`tests/e2e-pages`: keine POST-Anfragen, keine fremden Hosts) |
-| Gespeicherte Schlüssel | `df.lesson` (Stunde: Startzeit, Länge, Ziel, Schritte, Wenn-dann-Pläne, Reflexionsstatus), `df.draft.*` (Entwürfe, max. 3 h), `df.vorsatz` (nur auf ausdrücklichen Wunsch, max. 14 Tage), `df.clock` (nur Stundenuhr der Lehrkraft: Startzeit und Länge) |
+| Gespeicherte Schlüssel | `df.lesson` (Stunde: Startzeit, Länge, Codename, Ziel, Schritte, Wenn-dann-Pläne, Reflexionsstatus), `df.draft.*` (Entwürfe, max. 3 h), `df.vorsatz` (nur auf ausdrücklichen Wunsch, max. 14 Tage), `df.clock` (nur Stundenuhr der Lehrkraft: Startzeit und Länge) |
 | Löschung | automatisch 10 Minuten nach Stundenende (beim nächsten Öffnen bzw. alle 15 s während die App offen ist), sofort mit „Stunde beenden“ |
-| Codename, Beitrittscode, Cookies | entfallen |
+| Codename | wird im Browser mit Krypto-Zufall ausgelost (gleiche Wortlisten wie die Serverversion), liegt nur im Gerät und wird mit der Stunde gelöscht; die Lehrkraft erfährt ihn nur, wenn die Schülerin/der Schüler ihn nennt. Ohne Server ist keine Kollisionsprüfung möglich (≈ 1 % Wahrscheinlichkeit für eine Doppelung bei 30 Personen) → „Anderen Namen auslosen“ |
+| Beitrittscode, Cookies | entfallen |
 | Hilfe | keine Anfrage; Hinweis, sich per Handzeichen zu melden |
 | Hosting | GitHub Pages (GitHub Inc., USA). Beim Abruf der Seite verarbeitet GitHub technisch bedingt Verbindungsdaten (u. a. IP-Adresse, Zeitpunkt, User-Agent) in eigener Verantwortung/Protokollierung. Eingaben in der App sind davon nicht betroffen. |
 | Sicherheitsheader | GitHub Pages erlaubt keine eigenen HTTP-Header (keine CSP per Header). Da die Seite keine Daten sendet und keine Fremdinhalte lädt, ist das Risiko gering. |

@@ -57,6 +57,15 @@ test("kompletter Durchlauf einer lokalen Daltonstunde – nichts verlässt das G
 
   await expect(page.getByTestId("phase")).toHaveText("Ziel setzen");
   await expect(page.getByTestId("remaining")).toContainText("noch");
+
+  // Zufälliger Codename: im Kopf und groß auf der Startkarte, neu auslosbar
+  const codename = await page.getByTestId("codename").innerText();
+  expect(codename).toMatch(/^[A-ZÄÖÜ][a-zäöüß]+-\d{2}$/);
+  await expect(page.getByTestId("codename-big")).toHaveText(codename);
+  await page.getByRole("button", { name: /Anderen Namen auslosen/ }).click();
+  await expect(page.getByTestId("codename")).not.toHaveText(codename);
+  const finalName = await page.getByTestId("codename").innerText();
+  expect(finalName).toMatch(/^[A-ZÄÖÜ][a-zäöüß]+-\d{2}$/);
   await page.getByText("Unterstützt", { exact: true }).click();
   await page.getByRole("button", { name: /Los geht/ }).click();
 
@@ -75,6 +84,7 @@ test("kompletter Durchlauf einer lokalen Daltonstunde – nichts verlässt das G
   // Neu laden: Stunde bleibt auf dem Gerät erhalten
   await page.reload();
   await expect(page.getByTestId("phase")).toHaveText("Ziel setzen");
+  await expect(page.getByTestId("codename")).toHaveText(finalName);
   const stored = await page.evaluate(() => JSON.parse(localStorage.getItem("df.lesson") ?? "null"));
   expect(stored.me.goal.text).toContain("Aufgaben 3 bis 6");
   expect(stored.me.steps.filter((s: { done: boolean }) => s.done)).toHaveLength(1);
@@ -84,6 +94,7 @@ test("kompletter Durchlauf einer lokalen Daltonstunde – nichts verlässt das G
   await page.getByText("Ich komme bei einer Aufgabe nicht weiter.").click();
   await page.getByRole("button", { name: "Ich melde mich jetzt" }).click();
   await expect(page.getByRole("heading", { name: /Melde dich jetzt per Handzeichen/ })).toBeVisible();
+  await expect(page.getByText(`als ${finalName}`)).toBeVisible();
   await page.getByRole("button", { name: "Hat sich erledigt" }).click();
 
   // Reflexion
@@ -101,6 +112,11 @@ test("kompletter Durchlauf einer lokalen Daltonstunde – nichts verlässt das G
   await expect(page.getByText("von diesem Gerät gelöscht")).toBeVisible();
   const left = await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith("df.lesson") || k.startsWith("df.draft")));
   expect(left).toEqual([]);
+  expect(await page.evaluate(() => JSON.stringify(localStorage))).not.toContain(finalName);
+  // Nächste Stunde → neuer Codename
+  await page.getByRole("button", { name: "Neue Stunde starten" }).click();
+  await page.getByRole("button", { name: "Jetzt starten" }).click();
+  await expect(page.getByTestId("codename")).toHaveText(/^[A-ZÄÖÜ][a-zäöüß]+-\d{2}$/);
 
   expect(net.bad).toEqual([]);
   expect(net.errors).toEqual([]);

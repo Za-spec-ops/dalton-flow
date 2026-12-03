@@ -2,7 +2,7 @@
 import { LOCAL_MODE } from "@/lib/mode";
 import Link from "next/link";
 import { useState } from "react";
-import { ArrowRight, Lightbulb, Settings2 } from "lucide-react";
+import { ArrowRight, Lightbulb, Settings2, Shuffle } from "lucide-react";
 import { SEGMENT_BY_ID, type SegmentId } from "@/lib/compass";
 import { formatClock } from "@/lib/phases";
 import { getStrategy } from "@/lib/strategies";
@@ -22,7 +22,7 @@ export default function LernenStart() {
 }
 
 function Welcome({ onDone }: { onDone: () => void }) {
-  const { snap, act } = useStudent();
+  const { snap, act, newCodename } = useStudent();
   const [level, setLevel] = useState<SupportLevel | null>(snap?.me.supportLevel ?? null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -35,9 +35,16 @@ function Welcome({ onDone }: { onDone: () => void }) {
         <h1 className="mt-1 text-2xl font-extrabold text-navy sm:text-3xl">Was möchtest du heute erreichen?</h1>
         {LOCAL_MODE ? (
           <div className="mt-4 rounded-xl bg-navy px-4 py-3 text-white">
-            <p className="text-xs font-semibold text-navy-200">Deine Daltonstunde auf diesem Gerät</p>
-            <p className="text-lg font-extrabold text-gold">Alles bleibt bei dir.</p>
-            <p className="mt-1 text-xs text-navy-200">Deine Eingaben werden nirgendwohin gesendet. Wenn du Hilfe brauchst, meldest du dich.</p>
+            <p className="text-xs font-semibold text-navy-200">Dein Codename für diese Stunde</p>
+            <p data-testid="codename-big" className="text-2xl font-extrabold tracking-wide text-gold">{snap.me.codename}</p>
+            <p className="mt-1 text-xs text-navy-200">
+              Zufällig ausgelost. Nenne deiner Lehrkraft diesen Namen. Hat jemand denselben? Dann lose neu. Am Ende der Stunde wird alles gelöscht.
+            </p>
+            {newCodename && (
+              <button onClick={newCodename} className="mt-2 inline-flex min-h-10 items-center gap-1.5 rounded-lg px-2 text-left text-xs font-semibold text-navy-100 underline underline-offset-2 hover:bg-white/10">
+                <Shuffle className="h-3.5 w-3.5" aria-hidden="true" /> Anderen Namen auslosen
+              </button>
+            )}
           </div>
         ) : (
           <div className="mt-4 rounded-xl bg-navy px-4 py-3 text-white">

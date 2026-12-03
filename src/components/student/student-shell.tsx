@@ -183,7 +183,7 @@ function ActiveShell({ children }: { children: ReactNode }) {
         danger
       >
         {LOCAL_MODE
-          ? "Dein Ziel, deine Schritte und deine Reflexion werden sofort von diesem Gerät gelöscht."
+          ? "Dein Codename, dein Ziel, deine Schritte und deine Reflexion werden sofort von diesem Gerät gelöscht. Bei der nächsten Stunde bekommst du einen neuen Codenamen."
           : "Dein Ziel, deine Schritte und Anfragen werden sofort gelöscht. Wenn du wieder beitrittst, bekommst du einen neuen Codenamen."}
       </ConfirmDialog>
     </div>
@@ -227,6 +227,7 @@ function LocalTransparencyInfo() {
     <div className="space-y-4 text-[15px]">
       <p className="font-semibold text-navy">Diese Version von DALTON FLOW sendet nichts – weder an deine Lehrkraft noch an einen Server.</p>
       <ul className="list-disc space-y-1 pl-5 text-ink">
+        <li>Dein Codename ist zufällig ausgelost. Deine Lehrkraft kennt ihn nur, wenn du ihn ihr sagst.</li>
         <li>Ziel, Schritte, Wenn-dann-Pläne und Reflexion liegen nur im Browser dieses Geräts.</li>
         <li>Niemand sonst kann sie sehen – auch deine Lehrkraft nicht.</li>
         <li>10 Minuten nach Stundenende wird alles automatisch gelöscht. Mit „Stunde beenden“ geht es sofort.</li>

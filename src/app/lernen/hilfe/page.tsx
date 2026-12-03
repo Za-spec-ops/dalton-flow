@@ -40,10 +40,10 @@ export default function HilfePage() {
           <p className="mt-2 text-[15px] text-navy">
             {s.type && SUPPORT_TYPE_LABEL[s.type]} {s.note && <span className="text-muted">– „{s.note}“</span>}
           </p>
-          <p className="mt-1 text-sm text-muted">{mins === 0 ? "gerade eben" : `vor ${mins} Min.`}{LOCAL_MODE ? "" : ` · als ${snap.me.codename}`}</p>
+          <p className="mt-1 text-sm text-muted">{mins === 0 ? "gerade eben" : `vor ${mins} Min.`} · als {snap.me.codename}</p>
           {LOCAL_MODE && (
             <p className="mt-3 text-[15px] text-navy">
-              Diese App sendet nichts an deine Lehrkraft. Sag beim Melden kurz, worum es geht – dann kann sie dir schneller helfen. Du kannst auch zuerst jemanden aus deiner Klasse fragen (Hilfekette).
+              Diese App sendet nichts an deine Lehrkraft. Sag beim Melden deinen Codenamen und kurz, worum es geht – dann kann sie dir schneller helfen. Du kannst auch zuerst jemanden aus deiner Klasse fragen (Hilfekette).
             </p>
           )}
           <p className="mt-4 rounded-xl bg-navy-50 px-4 py-3 text-sm text-navy">

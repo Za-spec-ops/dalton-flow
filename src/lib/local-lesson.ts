@@ -9,6 +9,7 @@ import { STRATEGY_BY_ID, strategyOfDay } from "./strategies";
 import type { ParticipantSelf, StudentSnapshot } from "./types";
 import type { StudentAction } from "@/server/lessons";
 import { localGet, localRemove, localSet } from "./local";
+import { makeCodename } from "./codenames";
 
 const KEY = "df.lesson";
 export const LOCAL_GRACE_MS = 10 * MINUTE;
@@ -24,6 +25,20 @@ export interface LocalLesson {
 
 const clean = (s: string, max: number) => s.replace(/[\u0000-\u001f\u007f]/g, " ").trim().slice(0, max);
 
+/** Zufallszahl in [0, n) aus dem Krypto-Zufall des Browsers */
+function browserRandomInt(n: number): number {
+  const a = new Uint32Array(1);
+  const limit = Math.floor(0x1_0000_0000 / n) * n;
+  do crypto.getRandomValues(a);
+  while (a[0] >= limit);
+  return a[0] % n;
+}
+
+/** Zufälliger Codename für diese Stunde (z. B. „Fokusstern-84“) – neu bei jeder Stunde. */
+export function newLocalCodename(avoid?: string): string {
+  return makeCodename(browserRandomInt, new Set(avoid ? [avoid] : []));
+}
+
 function newId(): string {
   try {
     const a = new Uint8Array(6);
@@ -36,9 +51,9 @@ function newId(): string {
 
 export class LocalLessonError extends Error {}
 
-export function emptySelf(): ParticipantSelf {
+export function emptySelf(codename: string): ParticipantSelf {
   return {
-    codename: "Meine Daltonstunde",
+    codename,
     supportLevel: null,
     goal: null,
     steps: [],
@@ -74,7 +89,7 @@ export function clearLocalLesson() {
 }
 
 export function createLocalLesson(startedAt: number, durationMin: number): LocalLesson {
-  const l: LocalLesson = { id: newId(), startedAt, durationMs: Math.round(Math.min(120, Math.max(20, durationMin)) * MINUTE), me: emptySelf() };
+  const l: LocalLesson = { id: newId(), startedAt, durationMs: Math.round(Math.min(120, Math.max(20, durationMin)) * MINUTE), me: emptySelf(newLocalCodename()) };
   saveLocalLesson(l);
   return l;
 }
@@ -95,6 +110,11 @@ export function toLocalSnapshot(l: LocalLesson, now = Date.now()): StudentSnapsh
     },
     me: l.me,
   };
+}
+
+/** Anderen Codenamen auslosen (z. B. wenn zwei in der Klasse denselben haben). */
+export function rerollCodename(l: LocalLesson): LocalLesson {
+  return { ...l, me: { ...l.me, codename: newLocalCodename(l.me.codename) } };
 }
 
 /** Wendet eine Aktion auf eine Kopie an (wirft LocalLessonError bei ungültigen Eingaben). */

@@ -234,6 +234,9 @@ Repository öffentlich sein (es enthält keine Zugangsdaten).
 
 - Schüler:innen öffnen `…/dalton-flow/lernen/` (QR-Code auf der Stundenuhr) und tippen auf „Jetzt starten“ oder
   geben die Startzeit der Stunde ein – dann stimmen die Kompass-Phasen mit der echten Stunde überein.
+- Jede:r bekommt einen zufälligen Codenamen (z. B. „Fokusstern-84“), der oben in der App steht und den die Schüler:innen
+  der Lehrkraft nennen. Haben zwei denselben, lost einer mit „Anderen Namen auslosen“ neu. Mit dem Stundenende ist der
+  Name gelöscht; in der nächsten Stunde gibt es einen neuen.
 - Die Lehrkraft öffnet `…/dalton-flow/stundenuhr/` am Beamer: aktuelle Phase, Leitfrage, Restzeit und QR-Code.
 - Alle Eingaben liegen im `localStorage` des Geräts und werden 10 Minuten nach Stundenende oder mit „Stunde beenden“
   gelöscht. Auf geteilten Geräten am Ende der Stunde „Stunde beenden“ tippen.
