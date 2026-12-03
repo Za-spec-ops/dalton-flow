@@ -1,16 +1,21 @@
 # Render-Blueprint für DALTON FLOW (https://render.com/docs/blueprint-spec)
 # Server-Standort: Frankfurt (EU). Ein einzelner Dienst – nicht horizontal skalieren (Stunden liegen im Arbeitsspeicher).
 #
-# Kosten: Der Plan „starter“ ist kostenpflichtig, aber nötig für die dauerhafte Festplatte (Konten und Räume bleiben
-# bei Neustarts erhalten, das QR-Plakat bleibt gültig). Für einen kurzen Test geht auch „free“: dann die drei
-# disk-Zeilen und die DATA_DIR-Variable löschen. Achtung: Im Free-Plan schläft der Dienst nach 15 min ohne Zugriff ein,
-# beim Aufwachen gehen Räume verloren (das Admin-Konto wird aus ADMIN_USERNAME/ADMIN_PASSWORD neu angelegt).
+# Kostenloser Plan („free“):
+# - Keine dauerhafte Festplatte. Bei jedem Neustart werden Lehrkraftkonto (aus ADMIN_USERNAME/ADMIN_PASSWORD) und
+#   der Standardraum (DEFAULT_ROOM_NAME, Raumcode aus ROOM_SEED → bleibt immer gleich) automatisch neu angelegt.
+#   In der App geänderte Passwörter, weitere Konten und weitere Räume gehen dabei verloren.
+# - Der Dienst schläft nach 15 min ohne Zugriff ein; der erste Aufruf dauert dann bis zu ca. 1 min.
+#   Solange die Lehrkraftansicht offen ist, hält sie den Dienst wach.
+#
+# Dauerhafter Betrieb: plan auf „starter“ (kostenpflichtig) setzen und Festplatte ergänzen:
+#   - key: DATA_DIR / value: /var/data     und     disk: { name: dalton-data, mountPath: /var/data, sizeGB: 1 }
 services:
   - type: web
     name: dalton-flow
     runtime: node
     region: frankfurt
-    plan: starter
+    plan: free
     numInstances: 1
     buildCommand: npm ci && npm run build
     startCommand: npm start
@@ -18,14 +23,14 @@ services:
     envVars:
       - key: NODE_VERSION
         value: "22"
-      - key: DATA_DIR
-        value: /var/data
-      # Wird beim Anlegen abgefragt. Legt beim ersten Start das Administrationskonto an.
+      # Werden beim Anlegen abgefragt: dein Benutzername (z. B. nachname) und ein Passwort mit mind. 10 Zeichen.
       - key: ADMIN_USERNAME
         sync: false
       - key: ADMIN_PASSWORD
         sync: false
-    disk:
-      name: dalton-data
-      mountPath: /var/data
-      sizeGB: 1
+      # Standardraum, der bei jedem Start angelegt wird
+      - key: DEFAULT_ROOM_NAME
+        value: Daltonstunde
+      # Geheimer Startwert für den gleichbleibenden Raumcode – wird von Render zufällig erzeugt
+      - key: ROOM_SEED
+        generateValue: true

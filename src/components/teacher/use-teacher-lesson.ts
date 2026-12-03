@@ -48,6 +48,15 @@ export function useTeacherLesson(roomId: string, initial: TeacherSnapshot) {
     };
   }, [roomId, receive]);
 
+  // Wachhalten: Kostenlose Hoster (z. B. Render Free) legen den Dienst nach 15 min ohne eingehende Anfrage schlafen –
+  // dabei ginge die laufende Stunde verloren. Solange die Lehrkraftansicht offen ist, alle 4 min kurz melden.
+  useEffect(() => {
+    const id = setInterval(() => {
+      fetch(`/api/teacher/rooms/${roomId}/lesson`, { cache: "no-store" }).catch(() => {});
+    }, 4 * 60_000);
+    return () => clearInterval(id);
+  }, [roomId]);
+
   const act = useCallback(
     async (action: Record<string, unknown>): Promise<string | null> => {
       try {

@@ -1,6 +1,6 @@
-/** Start-Routine des Servers: Datenordner prüfen, erstes Admin-Konto anlegen, Aufräumprozess starten. */
+/** Start-Routine des Servers: Datenordner prüfen, erstes Admin-Konto und ggf. Standardraum anlegen, Aufräumprozess starten. */
 import fs from "node:fs";
-import { ensureBootstrapAdmin } from "./bootstrap";
+import { ensureBootstrapAdmin, ensureBootstrapRoom } from "./bootstrap";
 import { ensureSweeper } from "./lessons";
 import { dataDir } from "./persistent-store";
 
@@ -18,6 +18,11 @@ export async function onServerStart() {
   } catch (e) {
     // Der Server soll trotzdem starten; der Grund steht im Log.
     console.error("[dalton-flow] Erstes Administrationskonto konnte nicht angelegt werden:", e instanceof Error ? e.message : e);
+  }
+  try {
+    ensureBootstrapRoom();
+  } catch (e) {
+    console.error("[dalton-flow] Standardraum konnte nicht angelegt werden:", e instanceof Error ? e.message : e);
   }
   ensureSweeper();
 }

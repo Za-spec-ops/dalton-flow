@@ -45,7 +45,7 @@ Für den Einsatz im eigenen Unterricht ohne Dashboard reicht die statische Versi
 2. [Schnellstart (Ausprobieren in 3 Minuten)](#2-schnellstart-ausprobieren-in-3-minuten)
 3. [Anleitungen für die Übergabe](#3-anleitungen-für-die-übergabe)
 4. [Konfiguration](#4-konfiguration)
-5. [Betrieb an der Schule (Produktion)](#5-betrieb-an-der-schule-produktion) – inkl. [GitHub Pages](#50-ohne-server-statische-version-über-github-pages)
+5. [Betrieb an der Schule (Produktion)](#5-betrieb-an-der-schule-produktion) – inkl. [GitHub Pages](#50-ohne-server-statische-version-über-github-pages), [Render Free](#51-live-dashboard-kostenlos-veröffentlichen-render-free-server-in-frankfurt)
 6. [Tests](#6-tests)
 7. [Was ist umgesetzt – und was nicht](#7-was-ist-umgesetzt--und-was-nicht)
 8. [Projektstruktur](#8-projektstruktur)
@@ -198,6 +198,7 @@ Datei `.env.local` im Projektordner (Vorlage `.env.example`). Keine Secrets im Q
 | `SECURITY_LOG_RETENTION_DAYS` | `14` | Aufbewahrung des Sicherheitsprotokolls |
 | `ADMIN_USERNAME`, `ADMIN_PASSWORD` | – | Legen beim Start das erste Administrationskonto an, **nur** wenn noch kein Konto existiert (für Hosting ohne Kommandozeile) |
 | `PORT` | `3000` | Port von `npm start` (wird von Hostern meist automatisch gesetzt) |
+| `DEFAULT_ROOM_NAME`, `ROOM_SEED` | – | Legen beim Start einen Raum für das Konto aus `ADMIN_USERNAME` an, mit festem Raumcode aus `ROOM_SEED` (mind. 16 Zeichen, geheim). Für Hosting ohne Festplatte |
 
 ## 5. Betrieb an der Schule (Produktion)
 
@@ -243,31 +244,34 @@ Repository öffentlich sein (es enthält keine Zugangsdaten).
 - Datenschutz: GitHub (USA) erhält beim Laden der Seite technisch bedingt Verbindungsdaten (z. B. IP-Adresse). Das vor
   dem Einsatz mit der bzw. dem schulischen Datenschutzbeauftragten abstimmen – siehe [PRIVACY_AND_SECURITY.md](PRIVACY_AND_SECURITY.md#statische-version-github-pages).
 
-### 5.1 Schnell selbst veröffentlichen zum Testen (Render, Server in Frankfurt)
+### 5.1 Live-Dashboard kostenlos veröffentlichen (Render Free, Server in Frankfurt)
 
-Das Projekt enthält eine fertige Vorlage (`render.yaml`) für den Hoster [Render](https://render.com). Sie brauchen nur einen
-Browser, keine Kommandozeile.
+Das Projekt enthält eine fertige Vorlage (`render.yaml`) für den Hoster [Render](https://render.com) im **kostenlosen Plan**.
+Es reicht ein Browser, auch am Handy.
 
-1. Auf <https://render.com> ein Konto anlegen („Sign up with GitHub“) und Render Zugriff auf das Repository `dalton-flow` geben.
-2. Im Render-Dashboard **New → Blueprint** wählen, das Repository `dalton-flow` auswählen.
+1. Auf <https://render.com> mit **„Sign up with GitHub“** anmelden und Render Zugriff auf das Repository `dalton-flow` geben.
+2. Im Render-Dashboard **New → Blueprint** wählen und das Repository `dalton-flow` auswählen.
 3. Render fragt nach zwei Werten:
-   - `ADMIN_USERNAME` – z. B. `admin`
-   - `ADMIN_PASSWORD` – ein starkes Passwort (mind. 10 Zeichen)
-4. **Apply** / **Deploy** klicken. Der erste Build dauert einige Minuten.
-5. Render zeigt die Adresse an, z. B. `https://dalton-flow-xxxx.onrender.com`. Das ist Ihr Link zur App.
-6. Unter `…/lehrkraft/login` mit dem Admin-Konto anmelden → **Einstellungen**: eigenes Passwort ändern und ggf. ein
-   Lehrkraftkonto für sich anlegen → **Räume**: Raum anlegen → **QR-Plakat** drucken → Stunde starten.
+   - `ADMIN_USERNAME`: dein Anmeldename, z. B. `nachname` (nur Kleinbuchstaben, Ziffern, `.` `-` `_`)
+   - `ADMIN_PASSWORD`: ein Passwort mit mindestens 10 Zeichen, nicht der Benutzername
+4. **Apply** antippen. Der erste Build dauert einige Minuten.
+5. Render zeigt die Adresse an, z. B. `https://dalton-flow-xxxx.onrender.com`.
+6. Unter `…/lehrkraft/login` anmelden. Der Raum **„Daltonstunde“** ist schon angelegt → öffnen → **Stunde starten**.
+   Die **Beamer-Ansicht** zeigt QR-Code und Beitrittscode; das **QR-Plakat** kann man einmal ausdrucken.
 
-Hinweise:
-- Die QR-Codes verwenden automatisch die Render-Adresse. Bei eigener Domain `PUBLIC_BASE_URL` setzen.
-- Die Vorlage nutzt den Plan **Starter** mit 1 GB Festplatte (kostenpflichtig, wenige Euro im Monat). Dann bleiben
-  Konten und Räume bei Neustarts erhalten. Für einen ganz kurzen Test geht auch **Free**: in `render.yaml` `plan: free`
-  setzen und die `disk`-Zeilen sowie `DATA_DIR` löschen. Im Free-Plan schläft die App nach 15 Minuten ohne Zugriff ein
-  (erster Aufruf danach ~1 Minute), und angelegte Räume gehen dabei verloren.
+Was der kostenlose Plan bedeutet:
+- Nach **15 Minuten ohne Zugriff schläft** der Dienst ein. Der erste Aufruf danach dauert bis zu ca. 1 Minute; deshalb die
+  Lehrkraftansicht ein paar Minuten vor Stundenbeginn öffnen. Solange sie offen ist, hält sie den Dienst wach.
+- Beim Einschlafen bzw. Neustart wird der Speicher geleert. Automatisch wiederhergestellt werden: das Konto aus
+  `ADMIN_USERNAME`/`ADMIN_PASSWORD` und der Raum „Daltonstunde“ **mit demselben Raumcode** (aus `ROOM_SEED`), das
+  ausgedruckte QR-Plakat bleibt also gültig. Verloren gehen: in der App geänderte Passwörter, weitere Konten, weitere Räume
+  und eine gerade laufende Stunde. Das Passwort deshalb nur bei Render ändern (*Environment → ADMIN_PASSWORD*).
 - Nach jedem Push auf `main` aktualisiert Render die App automatisch; laufende Stunden enden dabei.
-- **Datenschutz:** Render ist ein US-Anbieter mit Rechenzentrum in Frankfurt. Für einen Test mit echten Schüler:innen
-  vorher mit Schulleitung/Datenschutzbeauftragten klären (siehe PRIVACY_AND_SECURITY.md, Abschnitt 9). Ein erster Test
-  mit Kolleg:innen oder eigenen Geräten ist unkritisch.
+- Dauerhafter Betrieb: in `render.yaml` `plan: starter` (kostenpflichtig) und eine Festplatte ergänzen (siehe Kommentar dort).
+- Bei eigener Domain `PUBLIC_BASE_URL` setzen; sonst verwenden die QR-Codes automatisch die Render-Adresse.
+- **Datenschutz:** Render ist ein US-Anbieter mit Rechenzentrum in Frankfurt. Vor dem Einsatz mit Schüler:innen mit
+  Schulleitung bzw. Datenschutzbeauftragten klären (siehe PRIVACY_AND_SECURITY.md, Abschnitt 9). Ein erster Test mit
+  eigenen Geräten ist unkritisch.
 
 ### 5.2 Dauerbetrieb auf einem Schulserver
 
@@ -342,7 +346,7 @@ npm run test:e2e
 ```
 
 - `npm run lint` – TypeScript-Prüfung
-- `npm test` – 61 Unit-/Integrationstests (Vitest)
+- `npm test` – 63 Unit-/Integrationstests (Vitest)
 - `npm run test:e2e` – 17 Browser-Tests (Playwright) mit eigenem Server auf Port 3200 und eigenem Datenordner,
   inkl. fünf Bildschirmgrößen von 320 px bis 1920 px. Gegen den Produktions-Build: `npm run build` und dann `E2E_PROD=1 npm run test:e2e`.
 
