@@ -1,0 +1,121 @@
+@import "tailwindcss";
+@import "@fontsource-variable/open-sans";
+
+/*
+ * DALTON FLOW Designsystem
+ * Markenfarben aus dem Schullogo: Dunkelblau #343B52, Gold #F0BC40.
+ * Kompassfarben (Kontrast ≥ 4.5:1 zu Weiß): Blau, Grün, Orange, Violett.
+ */
+@theme {
+  --font-sans: "Open Sans Variable", "Open Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+
+  --color-navy: #343b52;
+  --color-navy-800: #2a3043;
+  --color-navy-600: #4a5270;
+  --color-navy-400: #7d84a0;
+  --color-navy-200: #c9ccd8;
+  --color-navy-100: #e6e8ef;
+  --color-navy-50: #f2f3f7;
+
+  --color-gold: #f0bc40;
+  --color-gold-600: #d9a52a;
+  --color-gold-100: #fcefcc;
+  --color-gold-50: #fef8e8;
+  --color-gold-text: #8a6100;
+
+  --color-paper: #f7f7f4;
+  --color-ink: #1f2333;
+  --color-muted: #5b6178;
+
+  --color-ziel: #1d5fd1;
+  --color-ziel-strong: #174ba6;
+  --color-ziel-tint: #e8f0fc;
+  --color-planen: #16803c;
+  --color-planen-strong: #106430;
+  --color-planen-tint: #e7f4ec;
+  --color-steuern: #c2510f;
+  --color-steuern-strong: #9a3f0a;
+  --color-steuern-tint: #fceee5;
+  --color-reflexion: #7442c8;
+  --color-reflexion-strong: #5b32a0;
+  --color-reflexion-tint: #f1ebfa;
+
+  --color-danger: #b42318;
+  --color-danger-tint: #fdecea;
+  --color-success: #16803c;
+  --color-success-tint: #e7f4ec;
+  --color-help: #b42318;
+
+  --radius-xl2: 1.25rem;
+  --shadow-soft: 0 1px 2px rgb(31 35 51 / 0.04), 0 4px 16px rgb(31 35 51 / 0.06);
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-feature-settings: "kern";
+  line-height: 1.55;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-gold);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+::selection {
+  background: var(--color-gold-100);
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Druck: Plakat, Lernkarte */
+@media print {
+  @page {
+    size: A4;
+    margin: 12mm;
+  }
+  body {
+    background: white;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-break {
+    break-before: page;
+  }
+}
+
+dialog::backdrop {
+  background: rgb(31 35 51 / 0.45);
+}
+
+/* Kompass: sichtbarer Tastaturfokus auf SVG-Segmenten */
+.compass-seg {
+  cursor: pointer;
+  outline: none;
+}
+.compass-seg:focus-visible .compass-seg-shape {
+  stroke: var(--color-gold);
+  stroke-width: 7;
+}
+.compass-seg:hover .compass-seg-shape {
+  filter: brightness(0.97) saturate(1.05);
+}
